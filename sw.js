@@ -1,5 +1,5 @@
 // Bump this version whenever app files change so phones pick up the update.
-const CACHE = 'triplet-v5';
+const CACHE = 'triplet-v6';
 const FILES = [
   './',
   'index.html',
