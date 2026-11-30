@@ -68,32 +68,6 @@ function whyNot(a, b, c) {
   return '';
 }
 
-const SHAPE_SVG = [
-  '<circle class="sym" cx="20" cy="20" r="16"/>',
-  '<path class="sym" d="M20 4.5 L36.5 34 H3.5 Z"/>',
-  '<rect class="sym" x="5" y="5" width="30" height="30" rx="4"/>',
-];
-
-function symbolSvg(shape) {
-  return `<svg viewBox="0 0 40 40" aria-hidden="true">${SHAPE_SVG[shape]}</svg>`;
-}
-
-function cardLabel(c) {
-  const count = c.n + 1;
-  const shape = count > 1 ? SHAPES_PL[c.shape] : SHAPES[c.shape];
-  return `${count} ${FILLS[c.fill]} ${COLORS[c.color]} ${shape}`;
-}
-
-function cardEl(c, tag = 'button') {
-  const el = document.createElement(tag);
-  el.className = `card c${c.color} f${c.fill}`;
-  el.dataset.id = c.id;
-  el.setAttribute('aria-label', cardLabel(c));
-  if (tag === 'button') { el.type = 'button'; el.setAttribute('aria-pressed', 'false'); }
-  el.innerHTML = symbolSvg(c.shape).repeat(c.n + 1);
-  return el;
-}
-
 // ---------- Storage ----------
 
 const store = {
@@ -106,19 +80,52 @@ const store = {
   },
 };
 
+const SHAPE_SVG = [
+  '<circle class="sym" cx="20" cy="20" r="16"/>',
+  '<path class="sym" d="M20 4.5 L36.5 34 H3.5 Z"/>',
+  '<rect class="sym" x="5" y="5" width="30" height="30" rx="4"/>',
+];
+
+function symbolSvg(shape) {
+  return `<svg viewBox="0 0 40 40" aria-hidden="true">${SHAPE_SVG[shape]}</svg>`;
+}
+
+// 'shapes' colours the symbols on white cards; 'cards' colours the whole card
+// and draws the symbols in white.
+let colorStyle = store.get('color-style', 'shapes') === 'cards' ? 'cards' : 'shapes';
+
+function cardLabel(c, tinted) {
+  const count = c.n + 1;
+  const shape = count > 1 ? SHAPES_PL[c.shape] : SHAPES[c.shape];
+  return tinted
+    ? `${COLORS[c.color]} card, ${count} ${FILLS[c.fill]} ${shape}`
+    : `${count} ${FILLS[c.fill]} ${COLORS[c.color]} ${shape}`;
+}
+
+function cardEl(c, tag = 'button', tinted = colorStyle === 'cards') {
+  const el = document.createElement(tag);
+  el.className = `card c${c.color} f${c.fill}${tinted ? ' tinted' : ''}`;
+  el.dataset.id = c.id;
+  el.setAttribute('aria-label', cardLabel(c, tinted));
+  if (tag === 'button') { el.type = 'button'; el.setAttribute('aria-pressed', 'false'); }
+  el.innerHTML = symbolSvg(c.shape).repeat(c.n + 1);
+  return el;
+}
+
 // ---------- Colours ----------
 // The player picks any three of these. Each has a shade for light mode and a
-// brighter one for dark mode.
+// brighter one for dark mode. When the whole card is coloured, it takes the
+// `card` shade (deep enough for white symbols) in both modes.
 
 const PALETTE = [
-  { key: 'blue',   light: '#0072b2', dark: '#4fb0f0' },
-  { key: 'red',    light: '#d55e00', dark: '#ff7a3d' },
-  { key: 'green',  light: '#009e73', dark: '#2fd29b' },
-  { key: 'purple', light: '#7b3fbf', dark: '#b48cff' },
-  { key: 'orange', light: '#e69f00', dark: '#ffb733' },
-  { key: 'pink',   light: '#cc3d8f', dark: '#ff7ac0' },
-  { key: 'brown',  light: '#8a5a2b', dark: '#c8946a' },
-  { key: 'grey',   light: '#3d4450', dark: '#d7dde6' },
+  { key: 'blue',   light: '#0072b2', dark: '#4fb0f0', card: '#0072b2' },
+  { key: 'red',    light: '#d55e00', dark: '#ff7a3d', card: '#d55e00' },
+  { key: 'green',  light: '#009e73', dark: '#2fd29b', card: '#009e73' },
+  { key: 'purple', light: '#7b3fbf', dark: '#b48cff', card: '#7b3fbf' },
+  { key: 'orange', light: '#e69f00', dark: '#ffb733', card: '#c47a00' },
+  { key: 'pink',   light: '#cc3d8f', dark: '#ff7ac0', card: '#cc3d8f' },
+  { key: 'brown',  light: '#8a5a2b', dark: '#c8946a', card: '#8a5a2b' },
+  { key: 'grey',   light: '#3d4450', dark: '#d7dde6', card: '#3d4450' },
 ];
 const DEFAULT_COLORS = ['blue', 'red', 'green'];
 
@@ -137,6 +144,7 @@ function applyColors() {
     const p = PALETTE.find(c => c.key === key);
     root.setProperty(`--c${i}l`, p.light);
     root.setProperty(`--c${i}d`, p.dark);
+    root.setProperty(`--c${i}t`, p.card);
     COLORS[i] = key;
   });
   $('help-colors').textContent = `${COLORS[0]}, ${COLORS[1]} or ${COLORS[2]}`;
@@ -516,6 +524,20 @@ function renderHelpExamples() {
   ex($('ex-bad'), [C(0, 0, 1, 0), C(1, 2, 1, 2), C(2, 1, 0, 1)]);
 }
 
+function renderStylePicker() {
+  for (const r of document.querySelectorAll('input[name="color-style"]')) r.checked = r.value === colorStyle;
+  const sample = { id: 0, n: 1, shape: 1, color: 0, fill: 1 };
+  $('prev-shapes').replaceChildren(cardEl(sample, 'div', false));
+  $('prev-cards').replaceChildren(cardEl(sample, 'div', true));
+}
+
+function setColorStyle(style) {
+  colorStyle = style;
+  store.set('color-style', style);
+  renderStylePicker();
+  renderHelpExamples();
+}
+
 function openHelp() {
   const wasRunning = G && !G.over && G.runningSince;
   if (wasRunning) pause(true);
@@ -565,8 +587,13 @@ $('btn-colors-reset').addEventListener('click', () => {
   renderSwatches();
 });
 
+for (const r of document.querySelectorAll('input[name="color-style"]')) {
+  r.addEventListener('change', () => { if (r.checked) setColorStyle(r.value); });
+}
+
 applyColors();
 renderSwatches();
+renderStylePicker();
 renderLogo();
 renderHelpExamples();
 renderMenu();

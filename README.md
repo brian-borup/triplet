@@ -12,7 +12,7 @@ Every card has four features, each with three options:
 
 - **Number:** one, two or three symbols
 - **Shape:** circle, triangle or square
-- **Colour:** blue, red or green by default. Pick any three of eight colours under **Card colours** on the menu.
+- **Colour:** blue, red or green by default. Pick any three of eight colours under **Card colours** on the menu. There you can also choose **Colour the cards** instead of **Colour the shapes**: the whole card takes the colour and the symbols are drawn in white, which some players find easier to tell apart.
 - **Fill:** solid, shaded or hollow
 
 A **trio** is three cards where, for each feature, the cards are all the same or all different. Tap three cards to pick one. Twelve cards are on the table; if none of them make a trio, three more are dealt automatically.

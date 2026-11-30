@@ -130,6 +130,25 @@ h2 { margin: 0; font-size: 1.6rem; }
 }
 .colors-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
 .colors-head .link-btn { padding: 4px 8px; font-size: .9rem; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg label { display: block; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: border-color .12s, box-shadow .12s;
+}
+.seg input:checked + .seg-opt { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); color: var(--text); }
+.seg input:focus-visible + .seg-opt { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg-prev .card { width: 64px; height: 42px; --sym: 18px; --ch: 42px; box-shadow: none; }
 .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; justify-items: center; }
 .swatch {
   --sw: var(--l);
@@ -268,6 +287,14 @@ h2 { margin: 0; font-size: 1.6rem; }
 .card.c0 { color: var(--c0); }
 .card.c1 { color: var(--c1); }
 .card.c2 { color: var(--c2); }
+
+/* "Colour the cards": the card takes the colour, symbols are always white. */
+.card.tinted { border-color: transparent; }
+.card.tinted.c0 { background: var(--c0t, #0072b2); color: #fff; }
+.card.tinted.c1 { background: var(--c1t, #d55e00); color: #fff; }
+.card.tinted.c2 { background: var(--c2t, #009e73); color: #fff; }
+.card.tinted.f1 .sym { fill-opacity: .4; }
+.card.tinted.selected { box-shadow: 0 0 0 3px var(--bg), 0 0 0 7px var(--select); transform: translateY(-3px); }
 
 .sym { stroke: currentColor; stroke-width: 3.2; stroke-linejoin: round; }
 .f0 .sym { fill: currentColor; }

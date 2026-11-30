@@ -51,6 +51,16 @@
           <span>Card colours</span>
           <button class="link-btn" id="btn-colors-reset">Reset</button>
         </div>
+        <div class="seg" role="radiogroup" aria-label="What gets the colour">
+          <label>
+            <input type="radio" name="color-style" value="shapes">
+            <span class="seg-opt"><span class="seg-prev" id="prev-shapes"></span>Colour the shapes</span>
+          </label>
+          <label>
+            <input type="radio" name="color-style" value="cards">
+            <span class="seg-opt"><span class="seg-prev" id="prev-cards"></span>Colour the cards</span>
+          </label>
+        </div>
         <div class="swatches" id="swatches" role="group" aria-label="Pick three card colours"></div>
         <p class="colors-note" id="colors-note" aria-live="polite"></p>
       </div>
